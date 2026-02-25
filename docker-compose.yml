@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  # Ollama service (local LLM runtime)
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    # Pull the default model on startup
+    # Uncomment and modify as needed:
+    # command: >
+    #   sh -c "ollama serve & sleep 5 && ollama pull llama3"
+
+  # FastAPI service
+  fastapi:
+    build: .
+    container_name: llm-inference-api
+    ports:
+      - "8000:8000"
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+      - OLLAMA_MODEL=llama3
+      - LOG_LEVEL=INFO
+    depends_on:
+      - ollama
+    # Wait for Ollama to be ready
+    restart: on-failure
+
+volumes:
+  ollama_data:
