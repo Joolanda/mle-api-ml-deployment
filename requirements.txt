@@ -1,0 +1,6 @@
+pydantic
+fastapi
+mlflow
+uvicorn
+jupyterlab
+python-dotenv
